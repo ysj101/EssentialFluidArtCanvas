@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Essential Fluid Art Canvas</title>
+<style>
+:root {
+  --bg: #111318;
+  --panel: #1A1D24;
+  --text: #F5F7FA;
+  --subtext: #AAB0BC;
+  --accent: #7C5CFF;
+  --border: #2A2F3A;
+  --danger: #ff5c6c;
+}
+body.light {
+  --bg: #F5F5F2;
+  --panel: #FFFFFF;
+  --text: #1C1C1C;
+  --subtext: #666666;
+  --accent: #5B6CFF;
+  --border: #DDDDDD;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+}
+button { font-family: inherit; }
+
+/* ---------- Header ---------- */
+#header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+}
+#header h1 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-right: 12px;
+  white-space: nowrap;
+}
+.hbtn {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.hbtn:hover { border-color: var(--accent); }
+.hbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hbtn:disabled { opacity: 0.4; cursor: default; }
+#header .spacer { flex: 1; }
+
+/* ---------- Main layout ---------- */
+#main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+#toolPanel {
+  width: 248px;
+  flex: 0 0 auto;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 10px;
+}
+.section { margin-bottom: 14px; }
+.section h2 {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--subtext);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+
+/* ---------- Tools ---------- */
+#toolButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.toolbtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+  font-size: 12px;
+  text-align: left;
+}
+.toolbtn:hover { border-color: var(--accent); }
+.toolbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.toolbtn.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--text);
+}
+.toolbtn .ticon { font-size: 14px; width: 16px; text-align: center; }
+#toolDesc {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--subtext);
+  min-height: 28px;
+  line-height: 1.5;
+}
+
+/* ---------- Colors ---------- */
+#currentColorRow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+#colorPicker {
+  width: 44px; height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+#colorHex { font-size: 12px; color: var(--subtext); }
+#paletteSelect {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px;
+  margin-bottom: 6px;
+}
+.swatches { display: flex; flex-wrap: wrap; gap: 4px; }
+.swatch {
+  width: 24px; height: 24px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  padding: 0;
+}
+.swatch:hover { transform: scale(1.1); }
+.swatch:focus-visible { outline: 2px solid var(--accent); }
+.sw-label { font-size: 11px; color: var(--subtext); margin: 6px 0 4px; }
+#bgColorRow { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+#bgColorPicker {
+  width: 36px; height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: none; padding: 0; cursor: pointer;
+}
+label.chk { display: flex; align-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
+
+/* ---------- Sliders ---------- */
+.param { margin-bottom: 8px; }
+.param .plabel {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.param .pval { color: var(--subtext); }
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/* ---------- Layers ---------- */
+#layerList { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.layer-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 6px;
+  cursor: pointer;
+  background: var(--bg);
+}
+.layer-item.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.layer-item .lname { flex: 1; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layer-item button {
+  background: transparent;
+  border: none;
+  color: var(--subtext);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 1px 3px;
+}
+.layer-item button:hover { color: var(--text); }
+.layer-controls { display: flex; gap: 4px; flex-wrap: wrap; }
+.layer-controls .hbtn { padding: 4px 7px; font-size: 11px; }
+#layerOpacityRow { margin-top: 6px; }
+#blendModeSelect {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px;
+  margin-top: 6px;
+}
+
+/* ---------- Canvas area ---------- */
+#canvasArea {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  touch-action: none;
+}
+#canvasViewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: crosshair;
+}
+#canvasWrap {
+  position: absolute;
+  transform-origin: 0 0;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.45);
+}
+#checkerBg {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-conic-gradient(#3a3f4a 0% 25%, #2a2e38 0% 50%) 0 0 / 20px 20px;
+}
+body.light #checkerBg {
+  background:
+    repeating-conic-gradient(#d8d8d8 0% 25%, #f4f4f4 0% 50%) 0 0 / 20px 20px;
+}
+#displayCanvas { position: absolute; inset: 0; display: block; }
+#gridOverlay { position: absolute; inset: 0; pointer-events: none; display: none; }
+#cursorPreview {
+  position: absolute;
+  border: 1.5px solid rgba(255,255,255,0.85);
+  outline: 1px solid rgba(0,0,0,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  display: none;
+  transform: translate(-50%, -50%);
+}
+#statusBar {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 10px;
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--subtext);
+  pointer-events: none;
+}
+#busyIndicator {
+  position: absolute;
+  top: 10px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 6px 14px;
+  display: none;
+  z-index: 5;
+}
+
+/* ---------- Modals ---------- */
+#modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+#modalOverlay.open { display: flex; }
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  width: min(440px, 92vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  display: none;
+}
+.modal.open { display: block; }
+.modal h3 { font-size: 15px; margin-bottom: 12px; }
+.modal .mrow { margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.modal label { font-size: 12px; color: var(--subtext); }
+.modal input[type=number], .modal select, .modal input[type=text] {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  width: 90px;
+}
+.modal select { width: auto; min-width: 150px; }
+.modal .mbtns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+.modal .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.modal table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.modal td, .modal th { padding: 3px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+.modal kbd {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 11px;
+}
+.modal .help-note { color: var(--subtext); font-size: 12px; line-height: 1.6; }
+
+#toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 12px;
+  display: none;
+  z-index: 200;
+  max-width: 90vw;
+}
+#toast.error { border-left-color: var(--danger); }
+
+#panelToggle { display: none; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 720px) {
+  #main { flex-direction: column-reverse; }
+  #toolPanel {
+    width: 100%;
+    max-height: 42vh;
+    border-right: none;
+    border-top: 1px solid var(--border);
+  }
+  #toolPanel.collapsed { display: none; }
+  #panelToggle { display: inline-block; }
+  #header h1 { font-size: 13px; margin-right: 4px; }
+  .hbtn { padding: 4px 7px; font-size: 11px; }
+}
+</style>
+</head>
+<body>
+<header id="header">
+  <h1>Essential Fluid Art Canvas</h1>
+  <button class="hbtn" id="btnNew">New</button>
+  <button class="hbtn" id="btnOpen">Open</button>
+  <button class="hbtn" id="btnSave">Save</button>
+  <button class="hbtn" id="btnExport">Export</button>
+  <button class="hbtn" id="btnUndo" title="Ctrl/Cmd+Z">Undo</button>
+  <button class="hbtn" id="btnRedo" title="Ctrl/Cmd+Shift+Z">Redo</button>
+  <span class="spacer"></span>
+  <button class="hbtn" id="btnTheme" title="ダーク / ライト切替">🌓 Theme</button>
+  <button class="hbtn" id="btnHelp">Help</button>
+  <button class="hbtn" id="panelToggle">☰ Tools</button>
+</header>
+
+<div id="main">
+  <aside id="toolPanel">
+    <div class="section">
+      <h2>Tools</h2>
+      <div id="toolButtons"></div>
+      <div id="toolDesc"></div>
+    </div>
+
+    <div class="section">
+      <h2>Colors</h2>
+      <div id="currentColorRow">
+        <input type="color" id="colorPicker" value="#4D96FF" aria-label="現在色">
+        <span id="colorHex">#4D96FF</span>
+      </div>
+      <select id="paletteSelect" aria-label="パレットプリセット"></select>
+      <div class="swatches" id="paletteSwatches"></div>
+      <div class="sw-label">Recent Colors</div>
+      <div class="swatches" id="recentSwatches"></div>
+      <div class="sw-label">Custom Palette</div>
+      <div class="swatches" id="customSwatches"></div>
+      <button class="hbtn" id="btnAddCustom" style="margin-top:4px">+ 現在色を追加</button>
+      <div id="bgColorRow">
+        <label for="bgColorPicker">背景色</label>
+        <input type="color" id="bgColorPicker" value="#ffffff">
+        <label class="chk"><input type="checkbox" id="transparentBg">透明背景</label>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Brush Params</h2>
+      <div id="paramSliders"></div>
+    </div>
+
+    <div class="section">
+      <h2>Layers</h2>
+      <div id="layerList"></div>
+      <div class="layer-controls">
+        <button class="hbtn" id="btnAddLayer" title="新規レイヤー追加">＋ Add</button>
+        <button class="hbtn" id="btnDeleteLayer" title="レイヤー削除">🗑 Delete</button>
+        <button class="hbtn" id="btnLayerUp" title="上へ移動">▲</button>
+        <button class="hbtn" id="btnLayerDown" title="下へ移動">▼</button>
+        <button class="hbtn" id="btnMergeDown" title="下のレイヤーと結合">Merge ↓</button>
+      </div>
+      <div class="param" id="layerOpacityRow">
+        <div class="plabel"><span>レイヤー透明度</span><span class="pval" id="layerOpacityVal">100</span></div>
+        <input type="range" id="layerOpacity" min="0" max="100" value="100">
+      </div>
+      <select id="blendModeSelect" aria-label="レイヤー合成モード">
+        <option value="normal">Blend: Normal</option>
+        <option value="multiply">Blend: Multiply</option>
+        <option value="screen">Blend: Screen</option>
+        <option value="overlay">Blend: Overlay</option>
+        <option value="darken">Blend: Darken</option>
+        <option value="lighten">Blend: Lighten</option>
+      </select>
+    </div>
+
+    <div class="section">
+      <h2>Canvas</h2>
+      <div class="layer-controls">
+        <button class="hbtn" id="btnClear">Clear</button>
+        <button class="hbtn" id="btnResize">Resize</button>
+        <button class="hbtn" id="btnCrop">Crop</button>
+        <button class="hbtn" id="btnRotate" title="90°回転">Rotate</button>
+        <button class="hbtn" id="btnFlipH" title="左右反転">Flip H</button>
+        <button class="hbtn" id="btnFlipV" title="上下反転">Flip V</button>
+      </div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="gridToggle">グリッド表示</label>
+    </div>
+
+    <div class="section">
+      <h2>History</h2>
+      <div class="layer-controls">
+        <button class="hbtn" id="btnUndo2">Undo</button>
+        <button class="hbtn" id="btnRedo2">Redo</button>
+      </div>
+      <div class="param" style="margin-top:8px">
+        <div class="plabel"><span>履歴上限</span><span class="pval" id="historyLimitVal">30</span></div>
+        <input type="range" id="historyLimit" min="10" max="100" value="30">
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Export</h2>
+      <div class="layer-controls">
+        <button class="hbtn" id="btnExportPng">PNG</button>
+        <button class="hbtn" id="btnExportJpeg">JPEG</button>
+        <button class="hbtn" id="btnExportWebp">WebP</button>
+        <button class="hbtn" id="btnCopyImage" title="クリップボードへコピー">Copy</button>
+      </div>
+      <div class="layer-controls" style="margin-top:6px">
+        <button class="hbtn" id="btnSaveProject">プロジェクト保存</button>
+        <button class="hbtn" id="btnLoadProject">読込</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="canvasArea">
+    <div id="canvasViewport">
+      <div id="canvasWrap">
+        <div id="checkerBg"></div>
+        <canvas id="displayCanvas"></canvas>
+        <canvas id="gridOverlay"></canvas>
+      </div>
+    </div>
+    <div id="cursorPreview"></div>
+    <div id="statusBar">
+      <span id="statCanvasSize">1920 × 1080</span>
+      <span id="statZoom">100%</span>
+      <span id="statTool">Paint Brush</span>
+    </div>
+    <div id="busyIndicator">処理中...</div>
+  </div>
+</div>
+
+<div id="modalOverlay">
+  <!-- New canvas modal -->
+  <div class="modal" id="modalNew">
+    <h3>新規作成</h3>
+    <div class="mrow">
+      <label>プリセット</label>
+      <select id="newPreset">
+        <option value="1280x720">HD (1280 × 720)</option>
+        <option value="1920x1080" selected>Full HD (1920 × 1080)</option>
+        <option value="1080x1080">Square (1080 × 1080)</option>
+        <option value="1080x1350">Instagram Portrait (1080 × 1350)</option>
+        <option value="3508x2480">A4 Landscape (3508 × 2480)</option>
+        <option value="2480x3508">A4 Portrait (2480 × 3508)</option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+    <div class="mrow">
+      <label>幅</label><input type="number" id="newWidth" value="1920" min="1" max="4096">
+      <label>高さ</label><input type="number" id="newHeight" value="1080" min="1" max="4096">
+    </div>
+    <div class="mrow">
+      <label>背景色</label><input type="color" id="newBgColor" value="#ffffff">
+      <label class="chk"><input type="checkbox" id="newTransparent">透明背景</label>
+    </div>
+    <div class="mbtns">
+      <button class="hbtn" data-close>キャンセル</button>
+      <button class="hbtn primary" id="newConfirm">作成</button>
+    </div>
+  </div>
+
+  <!-- Resize modal -->
+  <div class="modal" id="modalResize">
+    <h3>キャンバスサイズ変更</h3>
+    <div class="mrow">
+      <label>プリセット</label>
+      <select id="resizePreset">
+        <option value="1280x720">HD (1280 × 720)</option>
+        <option value="1920x1080">Full HD (1920 × 1080)</option>
+        <option value="1080x1080">Square (1080 × 1080)</option>
+        <option value="1080x1350">Instagram Portrait (1080 × 1350)</option>
+        <option value="3508x2480">A4 Landscape (3508 × 2480)</option>
+        <option value="2480x3508">A4 Portrait (2480 × 3508)</option>
+        <option value="custom" selected>Custom</option>
+      </select>
+    </div>
+    <div class="mrow">
+      <label>幅</label><input type="number" id="resizeWidth" min="1" max="4096">
+      <label>高さ</label><input type="number" id="resizeHeight" min="1" max="4096">
+    </div>
+    <p class="help-note">キャンバスサイズを変更します。現在の絵をどう扱いますか？</p>
+    <div class="mbtns">
+      <button class="hbtn" data-close>キャンセル</button>
+      <button class="hbtn" id="resizeScale">拡大縮小して合わせる</button>
+      <button class="hbtn" id="resizeCenter">中央に配置する</button>
+      <button class="hbtn" id="resizeDiscard">破棄して新規作成</button>
+    </div>
+  </div>
+
+  <!-- Crop modal -->
+  <div class="modal" id="modalCrop">
+    <h3>切り抜き (Crop)</h3>
+    <div class="mrow">
+      <label>X</label><input type="number" id="cropX" value="0" min="0">
+      <label>Y</label><input type="number" id="cropY" value="0" min="0">
+    </div>
+    <div class="mrow">
+      <label>幅</label><input type="number" id="cropW" min="1">
+      <label>高さ</label><input type="number" id="cropH" min="1">
+    </div>
+    <div class="mbtns">
+      <button class="hbtn" data-close>キャンセル</button>
+      <button class="hbtn primary" id="cropConfirm">切り抜く</button>
+    </div>
+  </div>
+
+  <!-- Export modal -->
+  <div class="modal" id="modalExport">
+    <h3>書き出し</h3>
+    <div class="mrow">
+      <label>形式</label>
+      <select id="exportFormat">
+        <option value="png">PNG</option>
+        <option value="jpeg">JPEG</option>
+        <option value="webp">WebP</option>
+      </select>
+    </div>
+    <div class="mrow" id="exportQualityRow">
+      <label>品質</label>
+      <input type="range" id="exportQuality" min="10" max="100" value="92" style="width:160px">
+      <span id="exportQualityVal">92</span>
+    </div>
+    <div class="mbtns">
+      <button class="hbtn" data-close>キャンセル</button>
+      <button class="hbtn primary" id="exportConfirm">保存</button>
+    </div>
+  </div>
+
+  <!-- Load project modal -->
+  <div class="modal" id="modalLoad">
+    <h3>プロジェクト読込</h3>
+    <p class="help-note">保存したプロジェクトJSONファイルを選択してください。現在の作業内容は置き換えられます。</p>
+    <div class="mrow" style="margin-top:10px">
+      <input type="file" id="loadFileInput" accept=".json,application/json">
+    </div>
+    <div class="mbtns">
+      <button class="hbtn" data-close>キャンセル</button>
+      <button class="hbtn primary" id="loadConfirm">読み込む</button>
+    </div>
+  </div>
+
+  <!-- Restore modal -->
+  <div class="modal" id="modalRestore">
+    <h3>復元確認</h3>
+    <p class="help-note">前回の作業内容が残っています。復元しますか？</p>
+    <div class="mbtns">
+      <button class="hbtn" id="restoreDiscard">破棄する</button>
+      <button class="hbtn primary" id="restoreConfirm">復元する</button>
+    </div>
+  </div>
+
+  <!-- Help modal -->
+  <div class="modal" id="modalHelp">
+    <h3>ヘルプ</h3>
+    <p class="help-note">
+      Essential Fluid Art Canvas は、絵の具を置く・伸ばす・混ぜる・渦を作る・セル模様を加える、
+      の5つの操作でフルイドアート風の抽象画を描けるツールです。
+    </p>
+    <h3 style="margin-top:14px">マウス操作</h3>
+    <table>
+      <tr><td>左ドラッグ</td><td>描画</td></tr>
+      <tr><td><kbd>Shift</kbd> + ドラッグ</td><td>直線描画</td></tr>
+      <tr><td><kbd>Space</kbd> + ドラッグ</td><td>パン</td></tr>
+      <tr><td>ホイール</td><td>ズーム</td></tr>
+      <tr><td><kbd>Alt</kbd> + クリック</td><td>スポイト</td></tr>
+    </table>
+    <h3 style="margin-top:14px">タッチ操作</h3>
+    <table>
+      <tr><td>1本指ドラッグ</td><td>描画</td></tr>
+      <tr><td>2本指ピンチ</td><td>ズーム</td></tr>
+      <tr><td>2本指ドラッグ</td><td>パン</td></tr>
+      <tr><td>長押し</td><td>スポイト</td></tr>
+    </table>
+    <h3 style="margin-top:14px">ショートカット</h3>
+    <table>
+      <tr><td><kbd>B</kbd></td><td>Paint Brush</td></tr>
+      <tr><td><kbd>P</kbd></td><td>Pour Brush</td></tr>
+      <tr><td><kbd>S</kbd></td><td>Smudge Tool</td></tr>
+      <tr><td><kbd>W</kbd></td><td>Swirl Tool</td></tr>
+      <tr><td><kbd>C</kbd></td><td>Cell Tool</td></tr>
+      <tr><td><kbd>E</kbd></td><td>Eraser</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Fill Tool</td></tr>
+      <tr><td><kbd>I</kbd></td><td>Dropper</td></tr>
+      <tr><td><kbd>Ctrl/Cmd</kbd> + <kbd>Z</kbd></td><td>Undo</td></tr>
+      <tr><td><kbd>Ctrl/Cmd</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td><td>Redo</td></tr>
+      <tr><td><kbd>Ctrl/Cmd</kbd> + <kbd>S</kbd></td><td>プロジェクト保存</td></tr>
+      <tr><td><kbd>Ctrl/Cmd</kbd> + <kbd>E</kbd></td><td>画像書き出し</td></tr>
+      <tr><td><kbd>+</kbd> / <kbd>-</kbd></td><td>Zoom In / Out</td></tr>
+      <tr><td><kbd>0</kbd></td><td>Fit to Screen</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>モーダルを閉じる</td></tr>
+    </table>
+    <div class="mbtns">
+      <button class="hbtn primary" data-close>閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script>
+'use strict';
+
+/* =====================================================
+ * Essential Fluid Art Canvas
+ * 単一HTML・外部ライブラリなしのフルイドアートペイントツール
+ * モジュール: App / CanvasManager / ToolManager / LayerManager
+ *            / HistoryManager / StorageManager / ExportManager / UIManager
+ * ===================================================== */
+
+const MAX_CANVAS = 4096;
+const MAX_LAYERS = 10;
+
+/* ---------------- AppState ---------------- */
+const State = {
+  activeTool: 'paint',
+  activeColor: '#4D96FF',
+  canvas: {
+    width: 1920,
+    height: 1080,
+    backgroundColor: '#ffffff',
+    transparentBackground: false,
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+  },
+  activeLayerId: null,
+  isDrawing: false,
+  recentColors: [],
+  customPalette: [],
+  theme: 'dark',
+  grid: false,
+  historyLimit: 30,
+  // ツールごとのパラメータ（仕様 6.x）
+  toolParams: {
+    paint:  { size: 40, opacity: 80, softness: 60, spacing: 12, blendMode: 'normal' },
+    pour:   { amount: 70, spread: 60, viscosity: 45, randomness: 35, edgeSoftness: 70 },
+    smudge: { size: 80, strength: 50, smoothness: 70, mix: 40 },
+    swirl:  { radius: 120, strength: 45, falloff: 70, iterations: 3 },
+    cell:   { size: 24, density: 40, ringWidth: 6, innerOpacity: 40, variation: 50 },
+    eraser: { size: 50, opacity: 100, softness: 40 },
+    fill:   { tolerance: 20, opacity: 100 },
+    spray:  { radius: 80, density: 80, particleSize: 4, randomness: 80 },
+    dropper:{},
+    move:   {},
+  },
+};
+
+const TOOL_DEFS = [
+  { id: 'paint',   name: 'Paint Brush', icon: '🖌', key: 'B', desc: '通常のブラシ。ドラッグで滑らかな線を描きます。' },
+  { id: 'pour',    name: 'Pour Brush',  icon: '🫗', key: 'P', desc: '絵の具を垂らしたような色だまりを置きます。' },
+  { id: 'smudge',  name: 'Smudge',      icon: '👆', key: 'S', desc: '既存の色をドラッグ方向に引きずって混ぜます。' },
+  { id: 'swirl',   name: 'Swirl',       icon: '🌀', key: 'W', desc: 'クリック/ドラッグ位置を中心に渦状に変形します。' },
+  { id: 'cell',    name: 'Cell',        icon: '🫧', key: 'C', desc: 'フルイドアート特有のセル模様・泡を追加します。' },
+  { id: 'eraser',  name: 'Eraser',      icon: '🧽', key: 'E', desc: '現在レイヤーの描画内容を消します。' },
+  { id: 'fill',    name: 'Fill',        icon: '🪣', key: 'F', desc: 'クリックした近似色の領域を塗りつぶします。' },
+  { id: 'spray',   name: 'Spray',       icon: '💦', key: '',  desc: '絵の具の飛沫・粒子を散らします。' },
+  { id: 'dropper', name: 'Dropper',     icon: '💧', key: 'I', desc: 'キャンバス上の色を取得して現在色にします。' },
+  { id: 'move',    name: 'Move',        icon: '✥',  key: '', desc: 'ドラッグで現在レイヤーを移動します。' },
+];
+
+// 各ツールのスライダー定義 { key, label, min, max }
+const PARAM_DEFS = {
+  paint: [
+    { key: 'size', label: 'ブラシサイズ', min: 1, max: 300 },
+    { key: 'opacity', label: '不透明度', min: 0, max: 100 },
+    { key: 'softness', label: '柔らかさ', min: 0, max: 100 },
+    { key: 'spacing', label: '描画間隔', min: 1, max: 100 },
+  ],
+  pour: [
+    { key: 'amount', label: '絵の具の量', min: 0, max: 100 },
+    { key: 'spread', label: '広がり', min: 0, max: 100 },
+    { key: 'viscosity', label: '粘度（流れやすさ）', min: 0, max: 100 },
+    { key: 'randomness', label: 'ランダム性', min: 0, max: 100 },
+    { key: 'edgeSoftness', label: '境界の柔らかさ', min: 0, max: 100 },
+  ],
+  smudge: [
+    { key: 'size', label: '影響範囲', min: 1, max: 300 },
+    { key: 'strength', label: '引きずる強さ', min: 0, max: 100 },
+    { key: 'smoothness', label: 'なめらかさ', min: 0, max: 100 },
+    { key: 'mix', label: '混ざりやすさ', min: 0, max: 100 },
+  ],
+  swirl: [
+    { key: 'radius', label: '渦の半径', min: 10, max: 400 },
+    { key: 'strength', label: '回転の強さ', min: -100, max: 100 },
+    { key: 'falloff', label: '外側への減衰', min: 0, max: 100 },
+    { key: 'iterations', label: '変形回数', min: 1, max: 10 },
+  ],
+  cell: [
+    { key: 'size', label: 'セルサイズ', min: 2, max: 120 },
+    { key: 'density', label: 'セル密度', min: 0, max: 100 },
+    { key: 'ringWidth', label: '縁取り幅', min: 0, max: 30 },
+    { key: 'innerOpacity', label: '中心透明度', min: 0, max: 100 },
+    { key: 'variation', label: '大きさのばらつき', min: 0, max: 100 },
+  ],
+  eraser: [
+    { key: 'size', label: '消しゴムサイズ', min: 1, max: 300 },
+    { key: 'opacity', label: '消去強度', min: 0, max: 100 },
+    { key: 'softness', label: '境界のぼかし', min: 0, max: 100 },
+  ],
+  fill: [
+    { key: 'tolerance', label: '色差許容範囲', min: 0, max: 100 },
+    { key: 'opacity', label: '不透明度', min: 0, max: 100 },
+  ],
+  spray: [
+    { key: 'radius', label: '散布範囲', min: 5, max: 300 },
+    { key: 'density', label: '粒子数', min: 1, max: 500 },
+    { key: 'particleSize', label: '粒子サイズ', min: 1, max: 30 },
+    { key: 'randomness', label: 'ランダム性', min: 0, max: 100 },
+  ],
+  dropper: [],
+  move: [],
+};
+
+const PALETTES = {
+  'Calm':          ['#E8DCC8', '#B7C9B5', '#8FA6A3', '#F4EFE6', '#D7C0AE'],
+  'Vivid':         ['#FF3D7F', '#4D96FF', '#FFD93D', '#6BCB77', '#845EC2'],
+  'Dark Metallic': ['#101014', '#2E2E38', '#C7A45D', '#5B6770', '#F0E6D2'],
+  'Ocean':         ['#003B5C', '#00A6A6', '#7FDBDA', '#F4F1DE', '#05668D'],
+  'Sakura':        ['#F8C8DC', '#F4A6C1', '#FFF1F5', '#B56576', '#6D597A'],
+};
+
+/* ---------------- ユーティリティ ---------------- */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function rgbToHex(r, g, b) {
+  return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+}
+function timestamp() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/* ---------------- LayerManager ---------------- */
+const LayerManager = {
+  layers: [], // 下から上の順 [{id,name,visible,opacity,blendMode,locked,canvas,ctx,offsetX,offsetY}]
+  _seq: 0,
+
+  createLayer(name) {
+    const canvas = document.createElement('canvas');
+    canvas.width = State.canvas.width;
+    canvas.height = State.canvas.height;
+    return {
+      id: 'layer-' + (++this._seq) + '-' + Math.random().toString(36).slice(2, 7),
+      name: name || 'Layer ' + (this.layers.length + 1),
+      visible: true,
+      opacity: 100,
+      blendMode: 'normal',
+      locked: false,
+      canvas,
+      ctx: canvas.getContext('2d', { willReadFrequently: true }),
+    };
+  },
+
+  reset() {
+    this.layers = [];
+    this._seq = 0;
+    const base = this.createLayer('Layer 1');
+    this.layers.push(base);
+    State.activeLayerId = base.id;
+  },
+
+  get active() {
+    return this.layers.find(l => l.id === State.activeLayerId) || this.layers[this.layers.length - 1];
+  },
+
+  addLayer() {
+    if (this.layers.length >= MAX_LAYERS) {
+      UIManager.toast(`レイヤー数の上限（${MAX_LAYERS}）に達しています。`, true);
+      return null;
+    }
+    HistoryManager.push();
+    const layer = this.createLayer();
+    const idx = this.layers.findIndex(l => l.id === State.activeLayerId);
+    this.layers.splice(idx + 1, 0, layer);
+    State.activeLayerId = layer.id;
+    UIManager.renderLayers();
+    CanvasManager.requestRender();
+    return layer;
+  },
+
+  deleteLayer() {
+    if (this.layers.length <= 1) {
+      UIManager.toast('最後のレイヤーは削除できません。', true);
+      return;
+    }
+    HistoryManager.push();
+    const idx = this.layers.findIndex(l => l.id === State.activeLayerId);
+    this.layers.splice(idx, 1);
+    State.activeLayerId = this.layers[Math.max(0, idx - 1)].id;
+    UIManager.renderLayers();
+    CanvasManager.requestRender();
+  },
+
+  moveLayer(dir) {
+    const idx = this.layers.findIndex(l => l.id === State.activeLayerId);
+    const to = idx + dir;
+    if (to < 0 || to >= this.layers.length) return;
+    HistoryManager.push();
+    const [l] = this.layers.splice(idx, 1);
+    this.layers.splice(to, 0, l);
+    UIManager.renderLayers();
+    CanvasManager.requestRender();
+  },
+
+  mergeDown() {
+    const idx = this.layers.findIndex(l => l.id === State.activeLayerId);
+    if (idx <= 0) {
+      UIManager.toast('結合できる下のレイヤーがありません。', true);
+      return;
+    }
+    HistoryManager.push();
+    const upper = this.layers[idx];
+    const lower = this.layers[idx - 1];
+    lower.ctx.save();
+    lower.ctx.globalAlpha = upper.opacity / 100;
+    lower.ctx.globalCompositeOperation = upper.blendMode === 'normal' ? 'source-over' : upper.blendMode;
+    lower.ctx.drawImage(upper.canvas, 0, 0);
+    lower.ctx.restore();
+    this.layers.splice(idx, 1);
+    State.activeLayerId = lower.id;
+    UIManager.renderLayers();
+    CanvasManager.requestRender();
+  },
+
+  // 全レイヤーを合成して返す（出力用）。背景込みかどうかを選べる
+  composite(includeBackground = true) {
+    const out = document.createElement('canvas');
+    out.width = State.canvas.width;
+    out.height = State.canvas.height;
+    const ctx = out.getContext('2d');
+    if (includeBackground && !State.canvas.transparentBackground) {
+      ctx.fillStyle = State.canvas.backgroundColor;
+      ctx.fillRect(0, 0, out.width, out.height);
+    }
+    for (const l of this.layers) {
+      if (!l.visible) continue;
+      ctx.globalAlpha = l.opacity / 100;
+      ctx.globalCompositeOperation = l.blendMode === 'normal' ? 'source-over' : l.blendMode;
+      ctx.drawImage(l.canvas, 0, 0);
+    }
+    return out;
+  },
+
+  // 履歴・保存用スナップショット
+  snapshot() {
+    return {
+      width: State.canvas.width,
+      height: State.canvas.height,
+      backgroundColor: State.canvas.backgroundColor,
+      transparentBackground: State.canvas.transparentBackground,
+      activeLayerId: State.activeLayerId,
+      layers: this.layers.map(l => {
+        const c = document.createElement('canvas');
+        c.width = l.canvas.width;
+        c.height = l.canvas.height;
+        c.getContext('2d').drawImage(l.canvas, 0, 0);
+        return { id: l.id, name: l.name, visible: l.visible, opacity: l.opacity, blendMode: l.blendMode, locked: l.locked, canvas: c };
+      }),
+    };
+  },
+
+  restore(snap) {
+    State.canvas.width = snap.width;
+    State.canvas.height = snap.height;
+    State.canvas.backgroundColor = snap.backgroundColor;
+    State.canvas.transparentBackground = snap.transparentBackground;
+    this.layers = snap.layers.map(s => {
+      const canvas = document.createElement('canvas');
+      canvas.width = snap.width;
+      canvas.height = snap.height;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(s.canvas, 0, 0);
+      return { id: s.id, name: s.name, visible: s.visible, opacity: s.opacity, blendMode: s.blendMode, locked: s.locked, canvas, ctx };
+    });
+    State.activeLayerId = snap.layers.some(l => l.id === snap.activeLayerId)
+      ? snap.activeLayerId : this.layers[this.layers.length - 1].id;
+    CanvasManager.applyCanvasSize();
+    UIManager.renderLayers();
+    UIManager.syncBgControls();
+    CanvasManager.requestRender();
+  },
+};
+
+/* ---------------- HistoryManager ---------------- */
+const HistoryManager = {
+  undoStack: [],
+  redoStack: [],
+
+  push() {
+    this.undoStack.push(LayerManager.snapshot());
+    while (this.undoStack.length > State.historyLimit) this.undoStack.shift();
+    this.redoStack = [];
+    UIManager.updateUndoRedo();
+  },
+
+  undo() {
+    if (!this.undoStack.length) return;
+    this.redoStack.push(LayerManager.snapshot());
+    LayerManager.restore(this.undoStack.pop());
+    UIManager.updateUndoRedo();
+    StorageManager.scheduleAutosave();
+  },
+
+  redo() {
+    if (!this.redoStack.length) return;
+    this.undoStack.push(LayerManager.snapshot());
+    LayerManager.restore(this.redoStack.pop());
+    UIManager.updateUndoRedo();
+    StorageManager.scheduleAutosave();
+  },
+};
+
+/* ---------------- CanvasManager ---------------- */
+const CanvasManager = {
+  display: null,
+  dctx: null,
+  wrap: null,
+  viewport: null,
+  _renderQueued: false,
+
+  init() {
+    this.display = $('displayCanvas');
+    this.dctx = this.display.getContext('2d');
+    this.wrap = $('canvasWrap');
+    this.viewport = $('canvasViewport');
+    this.applyCanvasSize();
+    this.fitToScreen();
+  },
+
+  applyCanvasSize() {
+    const { width, height } = State.canvas;
+    this.display.width = width;
+    this.display.height = height;
+    this.display.style.width = width + 'px';
+    this.display.style.height = height + 'px';
+    this.wrap.style.width = width + 'px';
+    this.wrap.style.height = height + 'px';
+    const grid = $('gridOverlay');
+    grid.width = width;
+    grid.height = height;
+    grid.style.width = width + 'px';
+    grid.style.height = height + 'px';
+    this.drawGrid();
+    $('statCanvasSize').textContent = `${width} × ${height}`;
+  },
+
+  setZoom(zoom, cx, cy) {
+    // cx, cy: viewport上のズーム中心（省略時は中央）
+    const rect = this.viewport.getBoundingClientRect();
+    cx = cx ?? rect.width / 2;
+    cy = cy ?? rect.height / 2;
+    const old = State.canvas.zoom;
+    zoom = clamp(zoom, 0.05, 8);
+    // ズーム中心が同じキャンバス座標を指し続けるように pan を補正
+    State.canvas.panX = cx - (cx - State.canvas.panX) * (zoom / old);
+    State.canvas.panY = cy - (cy - State.canvas.panY) * (zoom / old);
+    State.canvas.zoom = zoom;
+    this.applyTransform();
+  },
+
+  applyTransform() {
+    const { zoom, panX, panY } = State.canvas;
+    this.wrap.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    $('statZoom').textContent = Math.round(zoom * 100) + '%';
+  },
+
+  fitToScreen() {
+    const rect = this.viewport.getBoundingClientRect();
+    const { width, height } = State.canvas;
+    const zoom = Math.min((rect.width - 40) / width, (rect.height - 40) / height, 1);
+    State.canvas.zoom = Math.max(zoom, 0.05);
+    State.canvas.panX = (rect.width - width * State.canvas.zoom) / 2;
+    State.canvas.panY = (rect.height - height * State.canvas.zoom) / 2;
+    this.applyTransform();
+  },
+
+  // クライアント座標 → キャンバスピクセル座標
+  toCanvasPoint(clientX, clientY) {
+    const rect = this.viewport.getBoundingClientRect();
+    const { zoom, panX, panY } = State.canvas;
+    return {
+      x: (clientX - rect.left - panX) / zoom,
+      y: (clientY - rect.top - panY) / zoom,
+    };
+  },
+
+  requestRender() {
+    if (this._renderQueued) return;
+    this._renderQueued = true;
+    requestAnimationFrame(() => {
+      this._renderQueued = false;
+      this.render();
+    });
+  },
+
+  render() {
+    const ctx = this.dctx;
+    const { width, height } = State.canvas;
+    ctx.clearRect(0, 0, width, height);
+    if (!State.canvas.transparentBackground) {
+      ctx.fillStyle = State.canvas.backgroundColor;
+      ctx.fillRect(0, 0, width, height);
+    }
+    for (const l of LayerManager.layers) {
+      if (!l.visible) continue;
+      ctx.globalAlpha = l.opacity / 100;
+      ctx.globalCompositeOperation = l.blendMode === 'normal' ? 'source-over' : l.blendMode;
+      // Moveツールのドラッグ中プレビュー用オフセット
+      ctx.drawImage(l.canvas, l._previewDx || 0, l._previewDy || 0);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  },
+
+  drawGrid() {
+    const grid = $('gridOverlay');
+    const gctx = grid.getContext('2d');
+    gctx.clearRect(0, 0, grid.width, grid.height);
+    if (!State.grid) return;
+    gctx.strokeStyle = 'rgba(128,128,160,0.35)';
+    gctx.lineWidth = 1;
+    const step = 100;
+    gctx.beginPath();
+    for (let x = step; x < grid.width; x += step) { gctx.moveTo(x, 0); gctx.lineTo(x, grid.height); }
+    for (let y = step; y < grid.height; y += step) { gctx.moveTo(0, y); gctx.lineTo(grid.width, y); }
+    gctx.stroke();
+  },
+
+  resizeCanvas(newW, newH, mode) {
+    if (newW > MAX_CANVAS || newH > MAX_CANVAS || newW < 1 || newH < 1) {
+      UIManager.toast('指定されたキャンバスサイズが大きすぎます。サイズを小さくしてください。', true);
+      return false;
+    }
+    HistoryManager.push();
+    const oldW = State.canvas.width, oldH = State.canvas.height;
+    State.canvas.width = newW;
+    State.canvas.height = newH;
+    for (const l of LayerManager.layers) {
+      const old = l.canvas;
+      const c = document.createElement('canvas');
+      c.width = newW;
+      c.height = newH;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      if (mode === 'scale') {
+        ctx.drawImage(old, 0, 0, oldW, oldH, 0, 0, newW, newH);
+      } else if (mode === 'center') {
+        ctx.drawImage(old, Math.round((newW - oldW) / 2), Math.round((newH - oldH) / 2));
+      } // 'discard' は何も描かない
+      l.canvas = c;
+      l.ctx = ctx;
+    }
+    this.applyCanvasSize();
+    this.fitToScreen();
+    this.requestRender();
+    StorageManager.scheduleAutosave();
+    return true;
+  },
+
+  crop(x, y, w, h) {
+    x = clamp(Math.round(x), 0, State.canvas.width - 1);
+    y = clamp(Math.round(y), 0, State.canvas.height - 1);
+    w = clamp(Math.round(w), 1, State.canvas.width - x);
+    h = clamp(Math.round(h), 1, State.canvas.height - y);
+    HistoryManager.push();
+    State.canvas.width = w;
+    State.canvas.height = h;
+    for (const l of LayerManager.layers) {
+      const old = l.canvas;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(old, -x, -y);
+      l.canvas = c; l.ctx = ctx;
+    }
+    this.applyCanvasSize();
+    this.fitToScreen();
+    this.requestRender();
+    StorageManager.scheduleAutosave();
+  },
+
+  rotate90() {
+    HistoryManager.push();
+    const oldW = State.canvas.width, oldH = State.canvas.height;
+    State.canvas.width = oldH;
+    State.canvas.height = oldW;
+    for (const l of LayerManager.layers) {
+      const old = l.canvas;
+      const c = document.createElement('canvas');
+      c.width = oldH; c.height = oldW;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.translate(oldH, 0);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(old, 0, 0);
+      l.canvas = c; l.ctx = ctx;
+    }
+    this.applyCanvasSize();
+    this.fitToScreen();
+    this.requestRender();
+    StorageManager.scheduleAutosave();
+  },
+
+  flip(horizontal) {
+    HistoryManager.push();
+    const { width, height } = State.canvas;
+    for (const l of LayerManager.layers) {
+      const old = l.canvas;
+      const c = document.createElement('canvas');
+      c.width = width; c.height = height;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      if (horizontal) { ctx.translate(width, 0); ctx.scale(-1, 1); }
+      else { ctx.translate(0, height); ctx.scale(1, -1); }
+      ctx.drawImage(old, 0, 0);
+      l.canvas = c; l.ctx = ctx;
+    }
+    this.requestRender();
+    StorageManager.scheduleAutosave();
+  },
+
+  clear() {
+    HistoryManager.push();
+    for (const l of LayerManager.layers) {
+      l.ctx.clearRect(0, 0, l.canvas.width, l.canvas.height);
+    }
+    this.requestRender();
+    StorageManager.scheduleAutosave();
+  },
+
+  // 合成後のピクセル色（背景込み）を取得
+  pickColor(x, y) {
+    x = Math.floor(x); y = Math.floor(y);
+    if (x < 0 || y < 0 || x >= State.canvas.width || y >= State.canvas.height) return null;
+    const d = this.dctx.getImageData(x, y, 1, 1).data;
+    if (d[3] === 0) return State.canvas.backgroundColor;
+    return rgbToHex(d[0], d[1], d[2]);
+  },
+};
+</script>
+<script>
+'use strict';
+
+/* ---------------- ToolManager ---------------- */
+const ToolManager = {
+  lastPoint: null,
+  strokeStart: null,
+  _smudgeBuf: null,
+
+  setTool(id) {
+    State.activeTool = id;
+    const def = TOOL_DEFS.find(t => t.id === id);
+    $('statTool').textContent = def.name;
+    $('toolDesc').textContent = def.desc;
+    UIManager.renderToolButtons();
+    UIManager.renderParamSliders();
+    StorageManager.scheduleAutosave();
+  },
+
+  params() {
+    return State.toolParams[State.activeTool];
+  },
+
+  /* ---- ストロークライフサイクル ---- */
+  begin(pt, shiftKey) {
+    const layer = LayerManager.active;
+    if (!layer) return;
+    if (layer.locked && State.activeTool !== 'dropper') {
+      UIManager.toast('このレイヤーはロックされています。');
+      return;
+    }
+    if (State.activeTool === 'dropper') {
+      this.applyDropper(pt);
+      return;
+    }
+    HistoryManager.push(); // ストローク開始前に履歴保存（仕様 10.4）
+    State.isDrawing = true;
+    this.strokeStart = pt;
+    this.lastPoint = pt;
+    this._smudgeBuf = null;
+    this._moveStart = pt;
+
+    switch (State.activeTool) {
+      case 'paint':  this.stampPaint(layer, pt); break;
+      case 'pour':   this.stampPour(layer, pt); break;
+      case 'eraser': this.stampEraser(layer, pt); break;
+      case 'cell':   this.stampCells(layer, pt); break;
+      case 'spray':  this.stampSpray(layer, pt); break;
+      case 'swirl':  this.applySwirl(layer, pt, 1, 0); break;
+      case 'smudge': this.grabSmudge(layer, pt); break;
+      case 'fill':   this.applyFill(layer, pt); State.isDrawing = false; break;
+    }
+    CanvasManager.requestRender();
+  },
+
+  move(pt, shiftKey) {
+    if (!State.isDrawing) return;
+    const layer = LayerManager.active;
+    if (!layer) return;
+    let from = this.lastPoint;
+    // Shift + ドラッグ: 始点からの直線に拘束
+    if (shiftKey && this.strokeStart && (State.activeTool === 'paint' || State.activeTool === 'eraser')) {
+      const dx = pt.x - this.strokeStart.x, dy = pt.y - this.strokeStart.y;
+      if (Math.abs(dx) > Math.abs(dy)) pt = { x: pt.x, y: this.strokeStart.y };
+      else pt = { x: this.strokeStart.x, y: pt.y };
+    }
+    switch (State.activeTool) {
+      case 'paint':  this.lineStamps(layer, from, pt, p => this.stampPaint(layer, p)); break;
+      case 'eraser': this.lineStamps(layer, from, pt, p => this.stampEraser(layer, p)); break;
+      case 'pour':   this.lineStamps(layer, from, pt, p => this.stampPour(layer, p), this.params().spread * 0.4 + 14); break;
+      case 'cell':   this.lineStamps(layer, from, pt, p => this.stampCells(layer, p), this.params().size * 1.6 + 10); break;
+      case 'spray':  this.stampSpray(layer, pt); break;
+      case 'smudge': this.dragSmudge(layer, from, pt); break;
+      case 'swirl': {
+        const dx = pt.x - from.x, dy = pt.y - from.y;
+        if (Math.hypot(dx, dy) > 4) {
+          this.applySwirl(layer, pt, Math.sign(dx + dy) || 1, Math.atan2(dy, dx));
+        }
+        break;
+      }
+      case 'move': {
+        layer._previewDx = pt.x - this._moveStart.x;
+        layer._previewDy = pt.y - this._moveStart.y;
+        break;
+      }
+    }
+    this.lastPoint = pt;
+    CanvasManager.requestRender();
+  },
+
+  end() {
+    if (!State.isDrawing) return;
+    const layer = LayerManager.active;
+    if (State.activeTool === 'move' && layer && (layer._previewDx || layer._previewDy)) {
+      // プレビューオフセットをレイヤーに焼き込む
+      const c = document.createElement('canvas');
+      c.width = layer.canvas.width; c.height = layer.canvas.height;
+      c.getContext('2d').drawImage(layer.canvas, layer._previewDx, layer._previewDy);
+      layer.ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+      layer.ctx.drawImage(c, 0, 0);
+      layer._previewDx = layer._previewDy = 0;
+    }
+    State.isDrawing = false;
+    this.lastPoint = null;
+    this.strokeStart = null;
+    this._smudgeBuf = null;
+    CanvasManager.requestRender();
+    StorageManager.scheduleAutosave();
+  },
+
+  // 前回座標と現在座標の間を spacing 間隔で補間してスタンプする
+  lineStamps(layer, from, to, stampFn, spacingOverride) {
+    const p = this.params();
+    const dist = Math.hypot(to.x - from.x, to.y - from.y);
+    let spacing = spacingOverride;
+    if (spacing == null) {
+      const size = p.size || 40;
+      spacing = Math.max(1, size * (p.spacing || 12) / 100);
+    }
+    if (dist < 0.5) { stampFn(to); return; }
+    const steps = Math.max(1, Math.floor(dist / spacing));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      stampFn({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t });
+    }
+  },
+
+  /* ---- 6.1 Paint Brush ---- */
+  stampPaint(layer, pt) {
+    const p = this.params();
+    const r = Math.max(0.5, p.size / 2);
+    const ctx = layer.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = p.blendMode === 'normal' ? 'source-over' : p.blendMode;
+    const [cr, cg, cb] = hexToRgb(State.activeColor);
+    const alpha = p.opacity / 100;
+    const soft = p.softness / 100;
+    const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
+    const hardStop = Math.max(0, 1 - soft);
+    grad.addColorStop(0, `rgba(${cr},${cg},${cb},${alpha})`);
+    grad.addColorStop(hardStop, `rgba(${cr},${cg},${cb},${alpha})`);
+    grad.addColorStop(1, `rgba(${cr},${cg},${cb},${soft > 0 ? 0 : alpha})`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  },
+
+  /* ---- 6.2 Pour Brush ---- */
+  stampPour(layer, pt) {
+    const p = this.params();
+    const ctx = layer.ctx;
+    const [cr, cg, cb] = hexToRgb(State.activeColor);
+    // 粘度が低いほど外へ広がる
+    const flow = 1 + (100 - p.viscosity) / 100;
+    const baseR = (8 + p.amount * 0.9) * (0.5 + p.spread / 100) * flow * 0.7;
+    const rand = p.randomness / 100;
+    const soft = p.edgeSoftness / 100;
+    const alpha = 0.55 + p.amount / 100 * 0.4;
+
+    const blob = (cx, cy, r, a) => {
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      grad.addColorStop(0, `rgba(${cr},${cg},${cb},${a})`);
+      grad.addColorStop(Math.max(0.01, 1 - soft * 0.85), `rgba(${cr},${cg},${cb},${a})`);
+      grad.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      // ランダム性が高いほど楕円で有機的に
+      const sx = 1 + (Math.random() - 0.5) * rand * 0.8;
+      const sy = 1 + (Math.random() - 0.5) * rand * 0.8;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.random() * Math.PI * rand);
+      ctx.scale(sx, sy);
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.restore();
+      ctx.fill();
+    };
+
+    blob(pt.x, pt.y, baseR, alpha);
+    // 周囲のサブ円
+    const subCount = Math.round(2 + rand * 6 + p.spread / 25);
+    for (let i = 0; i < subCount; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = baseR * (0.5 + Math.random() * 0.8) * flow;
+      const r = baseR * (0.12 + Math.random() * 0.3) * (0.5 + rand);
+      blob(pt.x + Math.cos(ang) * dist, pt.y + Math.sin(ang) * dist, r, alpha * (0.4 + Math.random() * 0.5));
+    }
+  },
+
+  /* ---- 6.3 Smudge Tool ---- */
+  grabSmudge(layer, pt) {
+    const p = this.params();
+    const r = Math.max(2, p.size / 2);
+    const d = Math.ceil(r * 2);
+    // ブラシ半径内の画像を合成結果から取得（背景は含めずレイヤーから）
+    const buf = document.createElement('canvas');
+    buf.width = d; buf.height = d;
+    const bctx = buf.getContext('2d');
+    bctx.drawImage(layer.canvas, pt.x - r, pt.y - r, d, d, 0, 0, d, d);
+    // 円形にマスク
+    bctx.globalCompositeOperation = 'destination-in';
+    const grad = bctx.createRadialGradient(r, r, 0, r, r, r);
+    const smooth = p.smoothness / 100;
+    grad.addColorStop(0, 'rgba(0,0,0,1)');
+    grad.addColorStop(Math.max(0.05, 1 - smooth), 'rgba(0,0,0,1)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    bctx.fillStyle = grad;
+    bctx.fillRect(0, 0, d, d);
+    this._smudgeBuf = { canvas: buf, r };
+  },
+
+  dragSmudge(layer, from, to) {
+    const p = this.params();
+    if (!this._smudgeBuf) this.grabSmudge(layer, from);
+    const { canvas: buf, r } = this._smudgeBuf;
+    const dist = Math.hypot(to.x - from.x, to.y - from.y);
+    const steps = Math.max(1, Math.ceil(dist / Math.max(1, r * 0.15)));
+    const strength = p.strength / 100;
+    const ctx = layer.ctx;
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const x = from.x + (to.x - from.x) * t;
+      const y = from.y + (to.y - from.y) * t;
+      ctx.save();
+      ctx.globalAlpha = 0.25 + strength * 0.6;
+      ctx.drawImage(buf, x - r, y - r);
+      ctx.restore();
+    }
+    // mix: 移動先の色を取り込みながら引きずる
+    const mixRate = p.mix / 100;
+    if (Math.random() < 0.3 + mixRate * 0.7) this.grabSmudge(layer, to);
+  },
+
+  /* ---- 6.4 Swirl Tool ---- */
+  applySwirl(layer, pt, dir, dragAngle) {
+    const p = this.params();
+    const radius = p.radius;
+    const cx = Math.round(pt.x), cy = Math.round(pt.y);
+    const x0 = clamp(cx - radius, 0, layer.canvas.width);
+    const y0 = clamp(cy - radius, 0, layer.canvas.height);
+    const x1 = clamp(cx + radius, 0, layer.canvas.width);
+    const y1 = clamp(cy + radius, 0, layer.canvas.height);
+    const w = x1 - x0, h = y1 - y0;
+    if (w < 2 || h < 2) return;
+
+    const strength = (p.strength / 100) * Math.PI / 2 * (dir >= 0 ? 1 : -1);
+    const falloffPow = 0.5 + p.falloff / 100 * 3;
+    const iters = clamp(Math.round(p.iterations), 1, 10);
+
+    let src = layer.ctx.getImageData(x0, y0, w, h);
+    for (let it = 0; it < iters; it++) {
+      const out = new ImageData(w, h);
+      const sd = src.data, od = out.data;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const dx = x + x0 - cx, dy = y + y0 - cy;
+          const dist = Math.hypot(dx, dy);
+          const oi = (y * w + x) * 4;
+          if (dist >= radius) {
+            od[oi] = sd[oi]; od[oi + 1] = sd[oi + 1]; od[oi + 2] = sd[oi + 2]; od[oi + 3] = sd[oi + 3];
+            continue;
+          }
+          // 中心に近いほど回転角を大きく、外側へ減衰
+          const fall = Math.pow(1 - dist / radius, falloffPow);
+          const angle = strength * fall;
+          const cos = Math.cos(-angle), sin = Math.sin(-angle);
+          let sx = cx - x0 + dx * cos - dy * sin;
+          let sy = cy - y0 + dx * sin + dy * cos;
+          sx = clamp(sx, 0, w - 1.001);
+          sy = clamp(sy, 0, h - 1.001);
+          // バイリニア補間
+          const ix = Math.floor(sx), iy = Math.floor(sy);
+          const fx = sx - ix, fy = sy - iy;
+          const i00 = (iy * w + ix) * 4;
+          const i10 = i00 + 4;
+          const i01 = i00 + w * 4;
+          const i11 = i01 + 4;
+          for (let c = 0; c < 4; c++) {
+            const v = sd[i00 + c] * (1 - fx) * (1 - fy) + sd[i10 + c] * fx * (1 - fy)
+                    + sd[i01 + c] * (1 - fx) * fy + sd[i11 + c] * fx * fy;
+            od[oi + c] = v;
+          }
+        }
+      }
+      src = out;
+    }
+    layer.ctx.putImageData(src, x0, y0);
+  },
+
+  /* ---- 6.5 Cell Tool ---- */
+  stampCells(layer, pt) {
+    const p = this.params();
+    const ctx = layer.ctx;
+    const count = Math.max(1, Math.round(1 + p.density / 12));
+    const spreadR = p.size * (1.2 + p.density / 40);
+    // 周辺色を取得して縁取り色に使う（自然な抜け感）
+    const around = CanvasManager.pickColor(pt.x, pt.y) || State.canvas.backgroundColor;
+    const [ar, ag, ab] = hexToRgb(around);
+    const ringColor = `rgba(${Math.max(0, ar - 50)},${Math.max(0, ag - 50)},${Math.max(0, ab - 50)},0.8)`;
+    const bg = State.canvas.transparentBackground ? '#ffffff' : State.canvas.backgroundColor;
+    const [br, bgc, bb] = hexToRgb(bg);
+
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = i === 0 ? 0 : Math.random() * spreadR;
+      const cx = pt.x + Math.cos(ang) * dist;
+      const cy = pt.y + Math.sin(ang) * dist;
+      const vari = 1 + (Math.random() - 0.5) * 2 * (p.variation / 100);
+      const r = Math.max(1.5, (p.size / 2) * vari * (i === 0 ? 1 : 0.3 + Math.random() * 0.7));
+      ctx.save();
+      // 楕円
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.random() * Math.PI);
+      ctx.scale(1, 0.85 + Math.random() * 0.3);
+      // 中心は薄く（背景色で抜く）
+      const innerA = (100 - p.innerOpacity) / 100 * 0.9;
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      grad.addColorStop(0, `rgba(${br},${bgc},${bb},${innerA})`);
+      grad.addColorStop(0.75, `rgba(${br},${bgc},${bb},${innerA * 0.7})`);
+      grad.addColorStop(1, `rgba(${br},${bgc},${bb},0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      // 縁取りリング
+      if (p.ringWidth > 0) {
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = Math.max(0.5, p.ringWidth * (r / (p.size / 2)) * 0.5);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+
+  /* ---- 6.6 Eraser ---- */
+  stampEraser(layer, pt) {
+    const p = this.params();
+    const r = Math.max(0.5, p.size / 2);
+    const ctx = layer.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    const alpha = p.opacity / 100;
+    const soft = p.softness / 100;
+    const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
+    grad.addColorStop(0, `rgba(0,0,0,${alpha})`);
+    grad.addColorStop(Math.max(0.01, 1 - soft), `rgba(0,0,0,${alpha})`);
+    grad.addColorStop(1, `rgba(0,0,0,${soft > 0 ? 0 : alpha})`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  },
+
+  /* ---- 6.7 Fill Tool（スキャンライン flood fill） ---- */
+  applyFill(layer, pt) {
+    const p = this.params();
+    const w = layer.canvas.width, h = layer.canvas.height;
+    const x = Math.floor(pt.x), y = Math.floor(pt.y);
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    $('busyIndicator').style.display = 'block';
+    // 進行中表示を反映させてから実行
+    setTimeout(() => {
+      try {
+        const img = layer.ctx.getImageData(0, 0, w, h);
+        const d = img.data;
+        const idx0 = (y * w + x) * 4;
+        const sr = d[idx0], sg = d[idx0 + 1], sb = d[idx0 + 2], sa = d[idx0 + 3];
+        const [fr, fg, fb] = hexToRgb(State.activeColor);
+        const fa = Math.round(p.opacity / 100 * 255);
+        const tol = (p.tolerance / 100) * 255 * Math.sqrt(3);
+        if (sr === fr && sg === fg && sb === fb && sa === fa && tol === 0) return;
+
+        const match = (i) => {
+          const dr = d[i] - sr, dg = d[i + 1] - sg, db = d[i + 2] - sb, da = d[i + 3] - sa;
+          return Math.sqrt(dr * dr + dg * dg + db * db + da * da * 0.5) <= tol + 0.001;
+        };
+        const visited = new Uint8Array(w * h);
+        const stack = [[x, y]];
+        while (stack.length) {
+          const [px, py] = stack.pop();
+          let lx = px;
+          while (lx >= 0 && !visited[py * w + lx] && match((py * w + lx) * 4)) lx--;
+          lx++;
+          let rx = px;
+          while (rx < w && !visited[py * w + rx] && match((py * w + rx) * 4)) rx++;
+          rx--;
+          for (let ix = lx; ix <= rx; ix++) {
+            const pi = py * w + ix;
+            visited[pi] = 1;
+            const di = pi * 4;
+            d[di] = fr; d[di + 1] = fg; d[di + 2] = fb; d[di + 3] = fa;
+            if (py > 0 && !visited[pi - w] && match((pi - w) * 4)) stack.push([ix, py - 1]);
+            if (py < h - 1 && !visited[pi + w] && match((pi + w) * 4)) stack.push([ix, py + 1]);
+          }
+        }
+        layer.ctx.putImageData(img, 0, 0);
+        CanvasManager.requestRender();
+        StorageManager.scheduleAutosave();
+      } finally {
+        $('busyIndicator').style.display = 'none';
+      }
+    }, 10);
+  },
+
+  /* ---- 6.8 Spray Tool ---- */
+  stampSpray(layer, pt) {
+    const p = this.params();
+    const ctx = layer.ctx;
+    const [cr, cg, cb] = hexToRgb(State.activeColor);
+    const rand = p.randomness / 100;
+    const n = Math.max(1, Math.round(p.density / 8));
+    for (let i = 0; i < n; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      // ランダム性が低いと中心寄り、高いと一様分布
+      const dist = p.radius * Math.pow(Math.random(), 1.5 - rand);
+      const x = pt.x + Math.cos(ang) * dist;
+      const y = pt.y + Math.sin(ang) * dist;
+      const r = Math.max(0.4, p.particleSize * (0.3 + Math.random() * (0.4 + rand)));
+      ctx.fillStyle = `rgba(${cr},${cg},${cb},${0.3 + Math.random() * 0.7})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+
+  /* ---- 6.9 Dropper ---- */
+  applyDropper(pt) {
+    const color = CanvasManager.pickColor(pt.x, pt.y);
+    if (color) {
+      UIManager.setColor(color);
+      UIManager.toast(`色を取得しました: ${color}`);
+    }
+  },
+};
+</script>
+<script>
+'use strict';
+
+/* ---------------- StorageManager ---------------- */
+const StorageManager = {
+  AUTOSAVE_KEY: 'efac-autosave',
+  SETTINGS_KEY: 'efac-settings',
+  _timer: null,
+
+  buildProjectJSON() {
+    return {
+      version: '1.0.0',
+      canvas: {
+        width: State.canvas.width,
+        height: State.canvas.height,
+        backgroundColor: State.canvas.backgroundColor,
+        transparentBackground: State.canvas.transparentBackground,
+      },
+      layers: LayerManager.layers.map(l => ({
+        id: l.id,
+        name: l.name,
+        visible: l.visible,
+        opacity: l.opacity,
+        blendMode: l.blendMode,
+        locked: l.locked,
+        imageData: l.canvas.toDataURL('image/png'),
+      })),
+      settings: {
+        activeTool: State.activeTool,
+        activeColor: State.activeColor,
+        brushSize: State.toolParams.paint.size,
+        toolParams: State.toolParams,
+        recentColors: State.recentColors,
+        customPalette: State.customPalette,
+      },
+    };
+  },
+
+  validateProject(data) {
+    if (!data || typeof data !== 'object') return false;
+    if (typeof data.version !== 'string' || !data.version.startsWith('1.')) return false;
+    if (!data.canvas || !Number.isFinite(data.canvas.width) || !Number.isFinite(data.canvas.height)) return false;
+    if (!Array.isArray(data.layers) || data.layers.length === 0) return false;
+    for (const l of data.layers) {
+      if (typeof l.imageData !== 'string' || !l.imageData.startsWith('data:image/')) return false;
+    }
+    return true;
+  },
+
+  async loadProjectData(data) {
+    if (!this.validateProject(data)) {
+      throw new Error('invalid');
+    }
+    const w = clamp(Math.round(data.canvas.width), 1, MAX_CANVAS);
+    const h = clamp(Math.round(data.canvas.height), 1, MAX_CANVAS);
+    const layers = [];
+    for (const ld of data.layers.slice(0, MAX_LAYERS)) {
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => reject(new Error('image'));
+        im.src = ld.imageData;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      layers.push({
+        id: ld.id || 'layer-' + Math.random().toString(36).slice(2, 9),
+        name: String(ld.name || 'Layer'),
+        visible: ld.visible !== false,
+        opacity: clamp(Number(ld.opacity ?? 100), 0, 100),
+        blendMode: ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten'].includes(ld.blendMode) ? ld.blendMode : 'normal',
+        locked: !!ld.locked,
+        canvas, ctx,
+      });
+    }
+    HistoryManager.undoStack = [];
+    HistoryManager.redoStack = [];
+    State.canvas.width = w;
+    State.canvas.height = h;
+    State.canvas.backgroundColor = data.canvas.backgroundColor || '#ffffff';
+    State.canvas.transparentBackground = !!data.canvas.transparentBackground;
+    LayerManager.layers = layers;
+    State.activeLayerId = layers[layers.length - 1].id;
+    const s = data.settings || {};
+    if (s.toolParams) {
+      for (const k of Object.keys(State.toolParams)) {
+        if (s.toolParams[k]) Object.assign(State.toolParams[k], s.toolParams[k]);
+      }
+    }
+    if (Array.isArray(s.recentColors)) State.recentColors = s.recentColors.slice(0, 10);
+    if (Array.isArray(s.customPalette)) State.customPalette = s.customPalette.slice(0, 30);
+    if (typeof s.activeColor === 'string') State.activeColor = s.activeColor;
+    if (s.activeTool && State.toolParams[s.activeTool]) State.activeTool = s.activeTool;
+
+    CanvasManager.applyCanvasSize();
+    CanvasManager.fitToScreen();
+    UIManager.renderAll();
+    CanvasManager.requestRender();
+    UIManager.updateUndoRedo();
+  },
+
+  saveProjectFile() {
+    try {
+      const json = JSON.stringify(this.buildProjectJSON());
+      if (json.length > 50 * 1024 * 1024) {
+        UIManager.toast('プロジェクトサイズが50MBを超えています。キャンバスやレイヤーを減らしてください。', true);
+        return;
+      }
+      const blob = new Blob([json], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `fluid-art-project-${timestamp()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      UIManager.toast('プロジェクトを保存しました。');
+    } catch (e) {
+      UIManager.toast('画像の保存に失敗しました。ブラウザの設定または空き容量を確認してください。', true);
+    }
+  },
+
+  /* ---- 自動保存（仕様 12） ---- */
+  scheduleAutosave() {
+    clearTimeout(this._timer);
+    this._timer = setTimeout(() => this.autosaveNow(), 5000);
+  },
+
+  autosaveNow() {
+    try {
+      const data = this.buildProjectJSON();
+      localStorage.setItem(this.AUTOSAVE_KEY, JSON.stringify(data));
+      this.saveSettings();
+    } catch (e) {
+      // QuotaExceeded など
+      UIManager.toast('ブラウザ内の保存容量が不足しているため、自動保存できませんでした。', true);
+      try { localStorage.removeItem(this.AUTOSAVE_KEY); } catch (_) {}
+    }
+  },
+
+  saveSettings() {
+    try {
+      localStorage.setItem(this.SETTINGS_KEY, JSON.stringify({
+        theme: State.theme,
+        activeTool: State.activeTool,
+        activeColor: State.activeColor,
+        recentColors: State.recentColors,
+        customPalette: State.customPalette,
+        historyLimit: State.historyLimit,
+        lastCanvas: { width: State.canvas.width, height: State.canvas.height },
+      }));
+    } catch (_) {}
+  },
+
+  loadSettings() {
+    try {
+      const raw = localStorage.getItem(this.SETTINGS_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (s.theme === 'light') { State.theme = 'light'; document.body.classList.add('light'); }
+      if (Array.isArray(s.recentColors)) State.recentColors = s.recentColors.slice(0, 10);
+      if (Array.isArray(s.customPalette)) State.customPalette = s.customPalette.slice(0, 30);
+      if (typeof s.activeColor === 'string') State.activeColor = s.activeColor;
+      if (s.activeTool && State.toolParams[s.activeTool]) State.activeTool = s.activeTool;
+      if (Number.isFinite(s.historyLimit)) State.historyLimit = clamp(s.historyLimit, 10, 100);
+      if (s.lastCanvas && Number.isFinite(s.lastCanvas.width)) {
+        State.canvas.width = clamp(s.lastCanvas.width, 1, MAX_CANVAS);
+        State.canvas.height = clamp(s.lastCanvas.height, 1, MAX_CANVAS);
+      }
+    } catch (_) {}
+  },
+
+  hasAutosave() {
+    try { return !!localStorage.getItem(this.AUTOSAVE_KEY); } catch (_) { return false; }
+  },
+
+  async restoreAutosave() {
+    const raw = localStorage.getItem(this.AUTOSAVE_KEY);
+    const data = JSON.parse(raw);
+    await this.loadProjectData(data);
+  },
+
+  discardAutosave() {
+    try { localStorage.removeItem(this.AUTOSAVE_KEY); } catch (_) {}
+  },
+};
+
+/* ---------------- ExportManager ---------------- */
+const ExportManager = {
+  exportImage(format, quality) {
+    try {
+      let canvas = LayerManager.composite(true);
+      let mime, ext;
+      if (format === 'jpeg') {
+        // JPEG: 透明背景は白で出力（仕様 11.2）
+        const c = document.createElement('canvas');
+        c.width = canvas.width; c.height = canvas.height;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = State.canvas.transparentBackground ? '#ffffff' : State.canvas.backgroundColor;
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(canvas, 0, 0);
+        canvas = c;
+        mime = 'image/jpeg'; ext = 'jpg';
+      } else if (format === 'webp') {
+        mime = 'image/webp'; ext = 'webp';
+      } else {
+        mime = 'image/png'; ext = 'png';
+      }
+      const url = canvas.toDataURL(mime, (quality ?? 92) / 100);
+      if (format === 'webp' && !url.startsWith('data:image/webp')) {
+        UIManager.toast('このブラウザはWebP出力に対応していません。', true);
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fluid-art-${timestamp()}.${ext}`;
+      a.click();
+      UIManager.toast(`${format.toUpperCase()} を保存しました。`);
+    } catch (e) {
+      UIManager.toast('画像の保存に失敗しました。ブラウザの設定または空き容量を確認してください。', true);
+    }
+  },
+
+  webpSupported() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1;
+    return c.toDataURL('image/webp').startsWith('data:image/webp');
+  },
+
+  async copyToClipboard() {
+    try {
+      const canvas = LayerManager.composite(true);
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      UIManager.toast('画像をクリップボードへコピーしました。');
+    } catch (e) {
+      UIManager.toast('クリップボードへのコピーに失敗しました。', true);
+    }
+  },
+};
+</script>
+<script>
+'use strict';
+
+/* ---------------- UIManager ---------------- */
+const UIManager = {
+  _toastTimer: null,
+
+  renderAll() {
+    this.renderToolButtons();
+    this.renderParamSliders();
+    this.renderPalettes();
+    this.renderColorUI();
+    this.renderLayers();
+    this.syncBgControls();
+    this.updateUndoRedo();
+    $('historyLimit').value = State.historyLimit;
+    $('historyLimitVal').textContent = State.historyLimit;
+    const def = TOOL_DEFS.find(t => t.id === State.activeTool);
+    $('statTool').textContent = def.name;
+    $('toolDesc').textContent = def.desc;
+  },
+
+  toast(msg, isError = false) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = isError ? 'error' : '';
+    el.style.display = 'block';
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+  },
+
+  /* ---- ツールボタン ---- */
+  renderToolButtons() {
+    const wrap = $('toolButtons');
+    wrap.innerHTML = '';
+    for (const t of TOOL_DEFS) {
+      const btn = document.createElement('button');
+      btn.className = 'toolbtn' + (State.activeTool === t.id ? ' active' : '');
+      btn.dataset.tool = t.id;
+      btn.title = t.desc + (t.key ? `（ショートカット: ${t.key}）` : '');
+      btn.innerHTML = `<span class="ticon">${t.icon}</span><span>${t.name}</span>`;
+      btn.addEventListener('click', () => ToolManager.setTool(t.id));
+      wrap.appendChild(btn);
+    }
+  },
+
+  /* ---- パラメータスライダー ---- */
+  renderParamSliders() {
+    const wrap = $('paramSliders');
+    wrap.innerHTML = '';
+    const defs = PARAM_DEFS[State.activeTool] || [];
+    if (!defs.length) {
+      const p = document.createElement('div');
+      p.style.cssText = 'font-size:11px;color:var(--subtext)';
+      p.textContent = 'このツールに調整パラメータはありません。';
+      wrap.appendChild(p);
+      return;
+    }
+    const params = State.toolParams[State.activeTool];
+    for (const d of defs) {
+      const div = document.createElement('div');
+      div.className = 'param';
+      const val = params[d.key];
+      div.innerHTML = `
+        <div class="plabel"><span>${d.label}</span><span class="pval">${val}</span></div>
+        <input type="range" min="${d.min}" max="${d.max}" value="${val}" data-key="${d.key}" aria-label="${d.label}">`;
+      const range = div.querySelector('input');
+      range.addEventListener('input', () => {
+        params[d.key] = Number(range.value);
+        div.querySelector('.pval').textContent = range.value;
+        StorageManager.scheduleAutosave();
+      });
+      wrap.appendChild(div);
+    }
+    // Paint Brush のみ合成モード選択
+    if (State.activeTool === 'paint') {
+      const sel = document.createElement('select');
+      sel.id = 'paintBlendSelect';
+      sel.style.cssText = 'width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px;';
+      for (const m of ['normal', 'multiply', 'screen', 'overlay']) {
+        const o = document.createElement('option');
+        o.value = m;
+        o.textContent = 'ブラシ合成: ' + m;
+        sel.appendChild(o);
+      }
+      sel.value = params.blendMode;
+      sel.addEventListener('change', () => { params.blendMode = sel.value; });
+      wrap.appendChild(sel);
+    }
+  },
+
+  /* ---- カラー ---- */
+  setColor(color, pushRecent = true) {
+    State.activeColor = color;
+    $('colorPicker').value = color;
+    $('colorHex').textContent = color.toUpperCase();
+    if (pushRecent) this.pushRecent(color);
+    StorageManager.scheduleAutosave();
+  },
+
+  pushRecent(color) {
+    State.recentColors = [color, ...State.recentColors.filter(c => c !== color)].slice(0, 10);
+    this.renderRecent();
+  },
+
+  renderColorUI() {
+    $('colorPicker').value = State.activeColor;
+    $('colorHex').textContent = State.activeColor.toUpperCase();
+    this.renderRecent();
+    this.renderCustom();
+  },
+
+  makeSwatch(color, onClick, title) {
+    const b = document.createElement('button');
+    b.className = 'swatch';
+    b.style.background = color;
+    b.title = title || color;
+    b.setAttribute('aria-label', '色 ' + color);
+    b.addEventListener('click', onClick);
+    return b;
+  },
+
+  renderPalettes() {
+    const sel = $('paletteSelect');
+    sel.innerHTML = '';
+    for (const name of Object.keys(PALETTES)) {
+      const o = document.createElement('option');
+      o.value = name;
+      o.textContent = name;
+      sel.appendChild(o);
+    }
+    sel.onchange = () => this.renderPaletteSwatches();
+    this.renderPaletteSwatches();
+  },
+
+  renderPaletteSwatches() {
+    const wrap = $('paletteSwatches');
+    wrap.innerHTML = '';
+    const colors = PALETTES[$('paletteSelect').value] || [];
+    for (const c of colors) {
+      wrap.appendChild(this.makeSwatch(c, () => this.setColor(c)));
+    }
+  },
+
+  renderRecent() {
+    const wrap = $('recentSwatches');
+    wrap.innerHTML = '';
+    if (!State.recentColors.length) {
+      wrap.innerHTML = '<span style="font-size:11px;color:var(--subtext)">なし</span>';
+      return;
+    }
+    for (const c of State.recentColors) {
+      wrap.appendChild(this.makeSwatch(c, () => this.setColor(c, false)));
+    }
+  },
+
+  renderCustom() {
+    const wrap = $('customSwatches');
+    wrap.innerHTML = '';
+    if (!State.customPalette.length) {
+      wrap.innerHTML = '<span style="font-size:11px;color:var(--subtext)">なし</span>';
+      return;
+    }
+    for (const c of State.customPalette) {
+      const sw = this.makeSwatch(c, () => this.setColor(c), c + '（右クリックで削除）');
+      sw.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        State.customPalette = State.customPalette.filter(x => x !== c);
+        this.renderCustom();
+        StorageManager.scheduleAutosave();
+      });
+      wrap.appendChild(sw);
+    }
+  },
+
+  syncBgControls() {
+    $('bgColorPicker').value = State.canvas.backgroundColor;
+    $('transparentBg').checked = State.canvas.transparentBackground;
+  },
+
+  /* ---- レイヤーUI ---- */
+  renderLayers() {
+    const wrap = $('layerList');
+    wrap.innerHTML = '';
+    // 上のレイヤーをリスト上部に表示
+    for (let i = LayerManager.layers.length - 1; i >= 0; i--) {
+      const l = LayerManager.layers[i];
+      const item = document.createElement('div');
+      item.className = 'layer-item' + (l.id === State.activeLayerId ? ' active' : '');
+      const vis = document.createElement('button');
+      vis.textContent = l.visible ? '👁' : '–';
+      vis.title = '表示・非表示切替';
+      vis.addEventListener('click', (e) => {
+        e.stopPropagation();
+        l.visible = !l.visible;
+        this.renderLayers();
+        CanvasManager.requestRender();
+        StorageManager.scheduleAutosave();
+      });
+      const lock = document.createElement('button');
+      lock.textContent = l.locked ? '🔒' : '🔓';
+      lock.title = '編集ロック切替';
+      lock.addEventListener('click', (e) => {
+        e.stopPropagation();
+        l.locked = !l.locked;
+        this.renderLayers();
+        StorageManager.scheduleAutosave();
+      });
+      const name = document.createElement('span');
+      name.className = 'lname';
+      name.textContent = l.name;
+      name.title = 'ダブルクリックで名前変更';
+      name.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        const newName = prompt('レイヤー名を入力してください', l.name);
+        if (newName) {
+          l.name = newName.slice(0, 40);
+          this.renderLayers();
+          StorageManager.scheduleAutosave();
+        }
+      });
+      item.appendChild(vis);
+      item.appendChild(name);
+      item.appendChild(lock);
+      item.addEventListener('click', () => {
+        State.activeLayerId = l.id;
+        this.renderLayers();
+      });
+      wrap.appendChild(item);
+    }
+    const active = LayerManager.active;
+    if (active) {
+      $('layerOpacity').value = active.opacity;
+      $('layerOpacityVal').textContent = active.opacity;
+      $('blendModeSelect').value = active.blendMode;
+    }
+  },
+
+  updateUndoRedo() {
+    const u = HistoryManager.undoStack.length > 0;
+    const r = HistoryManager.redoStack.length > 0;
+    $('btnUndo').disabled = !u;
+    $('btnUndo2').disabled = !u;
+    $('btnRedo').disabled = !r;
+    $('btnRedo2').disabled = !r;
+  },
+
+  /* ---- モーダル ---- */
+  openModal(id) {
+    $('modalOverlay').classList.add('open');
+    document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+    $(id).classList.add('open');
+  },
+
+  closeModal() {
+    $('modalOverlay').classList.remove('open');
+    document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+  },
+
+  isModalOpen() {
+    return $('modalOverlay').classList.contains('open');
+  },
+
+  /* ---- カーソルプレビュー ---- */
+  updateCursorPreview(clientX, clientY) {
+    const el = $('cursorPreview');
+    const tool = State.activeTool;
+    const p = State.toolParams[tool];
+    let size = null;
+    if (tool === 'paint' || tool === 'eraser' || tool === 'smudge') size = p.size;
+    else if (tool === 'swirl') size = p.radius * 2;
+    else if (tool === 'spray') size = p.radius * 2;
+    else if (tool === 'pour') size = (8 + p.amount * 0.9) * (0.5 + p.spread / 100) * 1.4;
+    else if (tool === 'cell') size = p.size * 2;
+    if (size == null) { el.style.display = 'none'; return; }
+    const area = $('canvasArea').getBoundingClientRect();
+    const d = size * State.canvas.zoom;
+    el.style.display = 'block';
+    el.style.width = d + 'px';
+    el.style.height = d + 'px';
+    el.style.left = (clientX - area.left) + 'px';
+    el.style.top = (clientY - area.top) + 'px';
+  },
+
+  hideCursorPreview() {
+    $('cursorPreview').style.display = 'none';
+  },
+};
+</script>
+<script>
+'use strict';
+
+/* ---------------- App ---------------- */
+const App = {
+  spaceDown: false,
+  _panning: false,
+  _panStart: null,
+  _pinch: null,
+  _longPressTimer: null,
+
+  init() {
+    StorageManager.loadSettings();
+    LayerManager.reset();
+    CanvasManager.init();
+    UIManager.renderAll();
+    CanvasManager.requestRender();
+    this.bindHeader();
+    this.bindPanel();
+    this.bindPointer();
+    this.bindKeyboard();
+    this.bindModals();
+    window.addEventListener('resize', () => CanvasManager.fitToScreen());
+    window.addEventListener('beforeunload', () => StorageManager.autosaveNow());
+    // 自動保存データがあれば復元確認（仕様 12.3）
+    if (StorageManager.hasAutosave()) {
+      UIManager.openModal('modalRestore');
+    }
+  },
+
+  /* ---- ヘッダー ---- */
+  bindHeader() {
+    $('btnNew').addEventListener('click', () => {
+      $('newWidth').value = State.canvas.width;
+      $('newHeight').value = State.canvas.height;
+      $('newBgColor').value = State.canvas.backgroundColor;
+      $('newTransparent').checked = State.canvas.transparentBackground;
+      UIManager.openModal('modalNew');
+    });
+    $('btnOpen').addEventListener('click', () => UIManager.openModal('modalLoad'));
+    $('btnSave').addEventListener('click', () => StorageManager.saveProjectFile());
+    $('btnExport').addEventListener('click', () => this.openExportModal());
+    $('btnUndo').addEventListener('click', () => HistoryManager.undo());
+    $('btnRedo').addEventListener('click', () => HistoryManager.redo());
+    $('btnUndo2').addEventListener('click', () => HistoryManager.undo());
+    $('btnRedo2').addEventListener('click', () => HistoryManager.redo());
+    $('btnHelp').addEventListener('click', () => UIManager.openModal('modalHelp'));
+    $('btnTheme').addEventListener('click', () => {
+      State.theme = State.theme === 'dark' ? 'light' : 'dark';
+      document.body.classList.toggle('light', State.theme === 'light');
+      StorageManager.saveSettings();
+    });
+    $('panelToggle').addEventListener('click', () => {
+      $('toolPanel').classList.toggle('collapsed');
+    });
+  },
+
+  openExportModal() {
+    const sel = $('exportFormat');
+    const webpOpt = sel.querySelector('option[value=webp]');
+    webpOpt.disabled = !ExportManager.webpSupported();
+    const syncQuality = () => {
+      $('exportQualityRow').style.display = sel.value === 'png' ? 'none' : 'flex';
+    };
+    sel.onchange = syncQuality;
+    syncQuality();
+    UIManager.openModal('modalExport');
+  },
+
+  /* ---- パネル ---- */
+  bindPanel() {
+    $('colorPicker').addEventListener('input', (e) => UIManager.setColor(e.target.value, false));
+    $('colorPicker').addEventListener('change', (e) => UIManager.setColor(e.target.value));
+    $('btnAddCustom').addEventListener('click', () => {
+      if (!State.customPalette.includes(State.activeColor)) {
+        State.customPalette.push(State.activeColor);
+        if (State.customPalette.length > 30) State.customPalette.shift();
+        UIManager.renderCustom();
+        StorageManager.scheduleAutosave();
+      }
+    });
+    $('bgColorPicker').addEventListener('input', (e) => {
+      State.canvas.backgroundColor = e.target.value;
+      CanvasManager.requestRender();
+      StorageManager.scheduleAutosave();
+    });
+    $('transparentBg').addEventListener('change', (e) => {
+      State.canvas.transparentBackground = e.target.checked;
+      CanvasManager.requestRender();
+      StorageManager.scheduleAutosave();
+    });
+
+    $('btnAddLayer').addEventListener('click', () => LayerManager.addLayer());
+    $('btnDeleteLayer').addEventListener('click', () => LayerManager.deleteLayer());
+    $('btnLayerUp').addEventListener('click', () => LayerManager.moveLayer(1));
+    $('btnLayerDown').addEventListener('click', () => LayerManager.moveLayer(-1));
+    $('btnMergeDown').addEventListener('click', () => LayerManager.mergeDown());
+    $('layerOpacity').addEventListener('input', (e) => {
+      const l = LayerManager.active;
+      if (!l) return;
+      l.opacity = Number(e.target.value);
+      $('layerOpacityVal').textContent = l.opacity;
+      CanvasManager.requestRender();
+      StorageManager.scheduleAutosave();
+    });
+    $('blendModeSelect').addEventListener('change', (e) => {
+      const l = LayerManager.active;
+      if (!l) return;
+      l.blendMode = e.target.value;
+      CanvasManager.requestRender();
+      StorageManager.scheduleAutosave();
+    });
+
+    $('btnClear').addEventListener('click', () => CanvasManager.clear());
+    $('btnResize').addEventListener('click', () => {
+      $('resizeWidth').value = State.canvas.width;
+      $('resizeHeight').value = State.canvas.height;
+      UIManager.openModal('modalResize');
+    });
+    $('btnCrop').addEventListener('click', () => {
+      $('cropX').value = 0;
+      $('cropY').value = 0;
+      $('cropW').value = State.canvas.width;
+      $('cropH').value = State.canvas.height;
+      UIManager.openModal('modalCrop');
+    });
+    $('btnRotate').addEventListener('click', () => CanvasManager.rotate90());
+    $('btnFlipH').addEventListener('click', () => CanvasManager.flip(true));
+    $('btnFlipV').addEventListener('click', () => CanvasManager.flip(false));
+    $('gridToggle').addEventListener('change', (e) => {
+      State.grid = e.target.checked;
+      $('gridOverlay').style.display = State.grid ? 'block' : 'none';
+      CanvasManager.drawGrid();
+    });
+
+    $('historyLimit').addEventListener('input', (e) => {
+      State.historyLimit = Number(e.target.value);
+      $('historyLimitVal').textContent = State.historyLimit;
+      StorageManager.saveSettings();
+    });
+
+    $('btnExportPng').addEventListener('click', () => ExportManager.exportImage('png'));
+    $('btnExportJpeg').addEventListener('click', () => ExportManager.exportImage('jpeg', 92));
+    $('btnExportWebp').addEventListener('click', () => ExportManager.exportImage('webp', 92));
+    $('btnCopyImage').addEventListener('click', () => ExportManager.copyToClipboard());
+    $('btnSaveProject').addEventListener('click', () => StorageManager.saveProjectFile());
+    $('btnLoadProject').addEventListener('click', () => UIManager.openModal('modalLoad'));
+  },
+
+  /* ---- ポインタ入力（マウス + タッチ統合） ---- */
+  bindPointer() {
+    const vp = $('canvasViewport');
+
+    vp.addEventListener('pointerdown', (e) => {
+      if (UIManager.isModalOpen()) return;
+      try { vp.setPointerCapture(e.pointerId); } catch (_) {}
+      // 2本目の指: ピンチズーム / パン開始
+      if (e.pointerType === 'touch') {
+        this._touches = this._touches || new Map();
+        this._touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this._touches.size === 2) {
+          ToolManager.end(); // 描画を中断してジェスチャーへ
+          clearTimeout(this._longPressTimer);
+          const pts = [...this._touches.values()];
+          this._pinch = {
+            dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+            cx: (pts[0].x + pts[1].x) / 2,
+            cy: (pts[0].y + pts[1].y) / 2,
+            zoom: State.canvas.zoom,
+            panX: State.canvas.panX,
+            panY: State.canvas.panY,
+          };
+          return;
+        }
+        // 長押しスポイト
+        clearTimeout(this._longPressTimer);
+        const startX = e.clientX, startY = e.clientY;
+        this._longPressTimer = setTimeout(() => {
+          if (State.isDrawing) ToolManager.end();
+          HistoryManager.undo(); // 長押しまでに描かれた点を取り消してからスポイト
+          const pt = CanvasManager.toCanvasPoint(startX, startY);
+          ToolManager.applyDropper(pt);
+        }, 600);
+      }
+
+      if (this.spaceDown || e.button === 1) {
+        this._panning = true;
+        this._panStart = { x: e.clientX, y: e.clientY, panX: State.canvas.panX, panY: State.canvas.panY };
+        return;
+      }
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+      const pt = CanvasManager.toCanvasPoint(e.clientX, e.clientY);
+      if (e.altKey) {
+        ToolManager.applyDropper(pt);
+        return;
+      }
+      ToolManager.begin(pt, e.shiftKey);
+    });
+
+    vp.addEventListener('pointermove', (e) => {
+      UIManager.updateCursorPreview(e.clientX, e.clientY);
+
+      if (e.pointerType === 'touch' && this._touches?.has(e.pointerId)) {
+        const prev = this._touches.get(e.pointerId);
+        if (Math.hypot(e.clientX - prev.x, e.clientY - prev.y) > 8) clearTimeout(this._longPressTimer);
+        this._touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this._pinch && this._touches.size === 2) {
+          const pts = [...this._touches.values()];
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          const cx = (pts[0].x + pts[1].x) / 2;
+          const cy = (pts[0].y + pts[1].y) / 2;
+          const scale = dist / this._pinch.dist;
+          const rect = $('canvasViewport').getBoundingClientRect();
+          const newZoom = clamp(this._pinch.zoom * scale, 0.05, 8);
+          // ピンチ中心基準でズームし、2本指ドラッグでパン
+          const k = newZoom / this._pinch.zoom;
+          State.canvas.zoom = newZoom;
+          State.canvas.panX = (cx - rect.left) - ((this._pinch.cx - rect.left) - this._pinch.panX) * k;
+          State.canvas.panY = (cy - rect.top) - ((this._pinch.cy - rect.top) - this._pinch.panY) * k;
+          CanvasManager.applyTransform();
+          return;
+        }
+      }
+
+      if (this._panning && this._panStart) {
+        State.canvas.panX = this._panStart.panX + (e.clientX - this._panStart.x);
+        State.canvas.panY = this._panStart.panY + (e.clientY - this._panStart.y);
+        CanvasManager.applyTransform();
+        return;
+      }
+      if (!State.isDrawing) return;
+      const pt = CanvasManager.toCanvasPoint(e.clientX, e.clientY);
+      ToolManager.move(pt, e.shiftKey);
+    });
+
+    const release = (e) => {
+      clearTimeout(this._longPressTimer);
+      if (e.pointerType === 'touch' && this._touches) {
+        this._touches.delete(e.pointerId);
+        if (this._touches.size < 2) this._pinch = null;
+      }
+      this._panning = false;
+      ToolManager.end();
+    };
+    vp.addEventListener('pointerup', release);
+    vp.addEventListener('pointercancel', release);
+    vp.addEventListener('pointerleave', (e) => {
+      UIManager.hideCursorPreview();
+      if (e.pointerType === 'mouse' && State.isDrawing) ToolManager.end();
+    });
+
+    // ホイールズーム（仕様 14.1）
+    vp.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const rect = vp.getBoundingClientRect();
+      const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+      CanvasManager.setZoom(State.canvas.zoom * factor, e.clientX - rect.left, e.clientY - rect.top);
+    }, { passive: false });
+
+    vp.addEventListener('contextmenu', (e) => e.preventDefault());
+  },
+
+  /* ---- キーボード（仕様 14.3） ---- */
+  bindKeyboard() {
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      const mod = e.ctrlKey || e.metaKey;
+
+      if (e.key === 'Escape' && UIManager.isModalOpen()) {
+        UIManager.closeModal();
+        return;
+      }
+      if (typing && !mod) return;
+
+      if (mod) {
+        const k = e.key.toLowerCase();
+        if (k === 'z' && !e.shiftKey) { e.preventDefault(); HistoryManager.undo(); return; }
+        if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); HistoryManager.redo(); return; }
+        if (k === 's') { e.preventDefault(); StorageManager.saveProjectFile(); return; }
+        if (k === 'e') { e.preventDefault(); this.openExportModal(); return; }
+        return;
+      }
+
+      if (e.code === 'Space' || e.key === ' ') {
+        if (!this.spaceDown) {
+          this.spaceDown = true;
+          $('canvasViewport').style.cursor = 'grab';
+        }
+        e.preventDefault();
+        return;
+      }
+
+      const keyTools = { b: 'paint', p: 'pour', s: 'smudge', w: 'swirl', c: 'cell', e: 'eraser', f: 'fill', i: 'dropper' };
+      const k = e.key.toLowerCase();
+      if (keyTools[k]) { ToolManager.setTool(keyTools[k]); return; }
+      if (e.key === '+' || e.key === '=' || e.key === ';') { CanvasManager.setZoom(State.canvas.zoom * 1.2); return; }
+      if (e.key === '-') { CanvasManager.setZoom(State.canvas.zoom / 1.2); return; }
+      if (e.key === '0') { CanvasManager.fitToScreen(); return; }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      if (e.code === 'Space' || e.key === ' ') {
+        this.spaceDown = false;
+        this._panning = false;
+        $('canvasViewport').style.cursor = 'crosshair';
+      }
+    });
+  },
+
+  /* ---- モーダル ---- */
+  bindModals() {
+    $('modalOverlay').addEventListener('click', (e) => {
+      if (e.target === $('modalOverlay')) UIManager.closeModal();
+    });
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => UIManager.closeModal());
+    });
+
+    // プリセット選択 → 幅・高さ反映
+    const bindPreset = (selId, wId, hId) => {
+      $(selId).addEventListener('change', (e) => {
+        if (e.target.value === 'custom') return;
+        const [w, h] = e.target.value.split('x').map(Number);
+        $(wId).value = w;
+        $(hId).value = h;
+      });
+    };
+    bindPreset('newPreset', 'newWidth', 'newHeight');
+    bindPreset('resizePreset', 'resizeWidth', 'resizeHeight');
+
+    // 新規作成
+    $('newConfirm').addEventListener('click', () => {
+      const w = Math.round(Number($('newWidth').value));
+      const h = Math.round(Number($('newHeight').value));
+      if (!Number.isFinite(w) || !Number.isFinite(h) || w < 1 || h < 1 || w > MAX_CANVAS || h > MAX_CANVAS) {
+        UIManager.toast('指定されたキャンバスサイズが大きすぎます。サイズを小さくしてください。', true);
+        return;
+      }
+      HistoryManager.undoStack = [];
+      HistoryManager.redoStack = [];
+      State.canvas.width = w;
+      State.canvas.height = h;
+      State.canvas.backgroundColor = $('newBgColor').value;
+      State.canvas.transparentBackground = $('newTransparent').checked;
+      LayerManager.reset();
+      CanvasManager.applyCanvasSize();
+      CanvasManager.fitToScreen();
+      UIManager.renderAll();
+      CanvasManager.requestRender();
+      StorageManager.scheduleAutosave();
+      UIManager.closeModal();
+    });
+
+    // サイズ変更（3モード: 拡大縮小 / 中央配置 / 破棄）
+    const doResize = (mode) => {
+      const w = Math.round(Number($('resizeWidth').value));
+      const h = Math.round(Number($('resizeHeight').value));
+      if (CanvasManager.resizeCanvas(w, h, mode)) UIManager.closeModal();
+    };
+    $('resizeScale').addEventListener('click', () => doResize('scale'));
+    $('resizeCenter').addEventListener('click', () => doResize('center'));
+    $('resizeDiscard').addEventListener('click', () => doResize('discard'));
+
+    // Crop
+    $('cropConfirm').addEventListener('click', () => {
+      CanvasManager.crop(
+        Number($('cropX').value), Number($('cropY').value),
+        Number($('cropW').value), Number($('cropH').value));
+      UIManager.closeModal();
+    });
+
+    // 書き出し
+    $('exportQuality').addEventListener('input', (e) => {
+      $('exportQualityVal').textContent = e.target.value;
+    });
+    $('exportConfirm').addEventListener('click', () => {
+      ExportManager.exportImage($('exportFormat').value, Number($('exportQuality').value));
+      UIManager.closeModal();
+    });
+
+    // プロジェクト読込
+    $('loadConfirm').addEventListener('click', async () => {
+      const file = $('loadFileInput').files[0];
+      if (!file) {
+        UIManager.toast('ファイルを選択してください。', true);
+        return;
+      }
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        await StorageManager.loadProjectData(data);
+        UIManager.closeModal();
+        UIManager.toast('プロジェクトを読み込みました。');
+        StorageManager.scheduleAutosave();
+      } catch (e) {
+        UIManager.toast('プロジェクトファイルを読み込めませんでした。ファイル形式が正しいか確認してください。', true);
+      }
+    });
+
+    // 復元確認
+    $('restoreConfirm').addEventListener('click', async () => {
+      try {
+        await StorageManager.restoreAutosave();
+        UIManager.closeModal();
+        UIManager.toast('前回の作業内容を復元しました。');
+      } catch (e) {
+        UIManager.closeModal();
+        UIManager.toast('プロジェクトファイルを読み込めませんでした。ファイル形式が正しいか確認してください。', true);
+        StorageManager.discardAutosave();
+      }
+    });
+    $('restoreDiscard').addEventListener('click', () => {
+      StorageManager.discardAutosave();
+      UIManager.closeModal();
+    });
+  },
+};
+
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
